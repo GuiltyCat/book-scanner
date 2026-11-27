@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <title>
+        Book Scanner
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            gap: 5px;
+        }
+
+        #input {
+            flex: 1;
+            width: 100%;
+            font-size: 36px;
+        }
+
+        #output {
+            flex: 7;
+            width: 100%;
+            overflow: auto;
+            border: 1px solid #888;
+        }
+
+        button {
+            flex: 1;
+            width: 100%;
+            font-size: 36px;
+        }
+
+
+        :root {
+            color-scheme: dark;
+        }
+
+        body {
+            background-color: #121212;
+            color: #eeeeee;
+        }
+
+        input,
+        textarea {
+            background-color: #252525;
+            color: #ffffff;
+            border: 1px solid #555;
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        #output {
+            background-color: #1e1e1e;
+            color: #eeeeee;
+            border: 1px solid #555;
+        }
+
+        button {
+            background-color: #333333;
+            color: #ffffff;
+            border: 1px solid #666;
+            font-size: 36px;
+        }
+
+        button:active {
+            background-color: #555555;
+        }
+
+        #output {
+            flex: 7;
+            min-height: 0;
+            overflow: auto;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: #1e1e1e;
+            color: #eeeeee;
+            border: 1px solid #555;
+            font-size: 36px;
+        }
+    </style>
+
+</head>
+
+<body>
+    <input type="text" id="input"> </input>
+    <div id="output">Hello</div>
+    <button type="button" onclick="reset()">Reset</button>
+</body>
+
+</html>
