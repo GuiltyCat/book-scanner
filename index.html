@@ -6,6 +6,8 @@
         Book Scanner
     </title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nosleep/0.12.0/NoSleep.min.js"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -42,6 +44,8 @@
             width: 100%;
             overflow: auto;
             border: 1px solid #888;
+            white-space: pre-wrap;
+            text-align: center;
         }
 
         button {
@@ -110,6 +114,136 @@
     <input type="text" id="input"> </input>
     <div id="output">Hello</div>
     <button type="button" onclick="reset()">Reset</button>
+    <script>
+        const inputField = document.getElementById('input');
+        const outputField = document.getElementById('output');
+
+        function reset() {
+            document.getElementById("output").textContent = "";
+            inputField.focus();
+        }
+
+        function checkBarcodeError(barcode) {
+            const flag = barcode.slice(0, 3);
+            const length = barcode.length;
+            switch (flag) {
+                case "491":
+                    if (length != 18) {
+                        throw new Error("雑誌は13+5桁を読んで下さい");
+
+                    }
+                    break;
+                case "191":
+                case "192":
+                    if (length != 13) {
+                        throw new Error("バーコードは13桁です")
+                    }
+                    break;
+                default:
+                    // throw new Error("バーコードは491, 191, 192のどれかから始まります:" + flag)
+                    throw new Error("不正なバーコードです")
+            }
+        }
+
+        function calcTax(price) {
+            // 10%の消費税
+            // 小数点第一位を四捨五入
+            const p = BigInt(price);
+            return (p * 110n + 5n) / 10n;
+
+        }
+
+        function magazinePrice(barcode) {
+            const price = Number(barcode.slice(14, 18));
+            const price_with_tax = calcTax(price);
+            return {"price": price, "price_with_tax": price_with_tax};
+        }
+        function bookPrice(barcode) {
+            const price = Number(barcode.slice(7, 12))
+            const price_with_tax = calcTax(price);
+            return {"price": price, "price_with_tax": price_with_tax};
+        }
+
+        function getPrice(barcode) {
+            const flag = barcode.slice(0, 3);
+            switch (flag) {
+                case "491":
+                    return magazinePrice(barcode);
+                case "191":
+                case "192":
+                    return bookPrice(barcode);
+            }
+            throw new Error("491, 191, 192以外のフラグは対応していません");
+        }
+
+        function getCategory(barcode) {
+            const flag = barcode.slice(0, 3);
+            const issuance_form = {
+                "0": "単行本",
+                "1": "文庫",
+                "2": "新書",
+                "3": "全集・双書",
+                "4": "ムック・その他",
+                "5": "事・辞典",
+                "6": "図鑑",
+                "7": "絵本",
+                "8": "磁性媒体など",
+                "9": "コミック",
+            }
+            return issuance_form[barcode.slice(4, 5)];
+            switch (flag) {
+                case "491":
+                    return "雑誌(特別枠)";
+                case "191":
+                case "192":
+                    return issuance_form(barcode.slice(4, 5));
+            }
+            throw new Error("そのような分類は存在しません")
+        }
+
+
+        function parseBarcode(barcode) {
+            try {
+                checkBarcodeError(barcode);
+                const {price, price_with_tax} = getPrice(barcode);
+                const category = getCategory(barcode);
+                return {"price": price, "price_with_tax": price_with_tax, "category": category};
+            } catch (e) {
+                console.error(e.message);
+                outputField.textContent = e.message;
+                inputField.value = "";
+                return;
+            }
+
+        }
+
+        inputField.addEventListener('keydown', async function (e) {
+            if (e.key === 'Enter') {
+                const val = inputField.value;
+                const {price, price_with_tax, category} = parseBarcode(val);
+
+                outputField.textContent = category + "\n税込:" + String(price_with_tax) + "円";
+                inputField.value = "";
+            }
+            inputField.focus();
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            inputField.focus();
+            inputField.value = "";
+        });
+
+
+
+        const noSleep = new NoSleep();
+        function enableNoSleep() {
+            noSleep.enable();
+            inputField.focus();
+        }
+        document.addEventListener("click", function () {
+            noSleep.enable();
+        }, {once: true})
+    </script>
 </body>
 
 </html>
