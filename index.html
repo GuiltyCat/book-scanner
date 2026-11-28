@@ -195,7 +195,7 @@
                     return "雑誌(特別枠)";
                 case "191":
                 case "192":
-                    return issuance_form(barcode.slice(4, 5));
+                    return issuance_form[barcode.slice(4, 5)];
                 default:
                     throw new Error("そのような分類は存在しません")
                     break;
