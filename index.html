@@ -234,15 +234,10 @@
             inputField.value = "";
         });
 
-
-
         const noSleep = new NoSleep();
-        function enableNoSleep() {
-            noSleep.enable();
-            inputField.focus();
-        }
         document.addEventListener("click", function () {
             noSleep.enable();
+            inputField.focus();
         }, {once: true})
     </script>
 </body>
